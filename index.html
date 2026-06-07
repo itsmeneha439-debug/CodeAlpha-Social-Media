@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>MicroSocial - Mini Social Media Platform</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(145deg, #f0f2f5 0%, #e9eef3 100%);
+            min-height: 100vh;
+            padding: 24px 16px;
+        }
+
+        /* main container */
+        .app-container {
+            max-width: 1280px;
+            margin: 0 auto;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 28px;
+            justify-content: center;
+        }
+
+        /* left sidebar - profiles & users */
+        .sidebar {
+            flex: 1.2;
+            min-width: 260px;
+            background: white;
+            border-radius: 32px;
+            box-shadow: 0 12px 28px rgba(0,0,0,0.08);
+            padding: 20px 16px;
+            height: fit-content;
+            backdrop-filter: blur(0px);
+            transition: all 0.2s;
+        }
+
+        /* main feed area */
+        .feed {
+            flex: 3;
+            min-width: 320px;
+            max-width: 680px;
+        }
+
+        /* right side - suggested / follow list */
+        .right-panel {
+            flex: 1.2;
+            min-width: 260px;
+            background: white;
+            border-radius: 32px;
+            box-shadow: 0 12px 28px rgba(0,0,0,0.08);
+            padding: 20px 16px;
+            height: fit-content;
+        }
+
+        /* common card style */
+        .card {
+            background: white;
+            border-radius: 28px;
+            box-shadow: 0 4px 14px rgba(0,0,0,0.04);
+            padding: 18px 20px;
+            margin-bottom: 20px;
+            transition: all 0.2s ease;
+            border: 1px solid rgba(0,0,0,0.05);
+        }
+
+        .profile-header {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 16px;
+            border-bottom: 2px solid #f0f2f5;
+            padding-bottom: 14px;
+        }
+
+        .avatar {
+            width: 52px;
+            height: 52px;
+            background: linear-gradient(135deg, #3a7bd5, #00d2ff);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 24px;
+            color: white;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+
+        .user-info h3 {
+            font-size: 1.35rem;
+            font-weight: 700;
+        }
+
+        .user-info p {
+            color: #5e6f8d;
+            font-size: 0.8rem;
+        }
+
+        .btn {
+            border: none;
+            background: #eff3f8;
+            padding: 8px 16px;
+            border-radius: 60px;
+            font-weight: 500;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .btn-primary {
+            background: #1877f2;
+            color: white;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+        }
+
+        .btn-primary:hover {
+            background: #0e63cf;
+            transform: scale(0.96);
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1px solid #ccd2df;
+        }
+
+        .btn-outline:hover {
+            background: #eef2f7;
+        }
+
+        .post-input {
+            width: 100%;
+            border: 1px solid #e4e6eb;
+            border-radius: 40px;
+            padding: 12px 18px;
+            font-size: 1rem;
+            resize: none;
+            outline: none;
+            transition: 0.2s;
+        }
+
+        .post-input:focus {
+            border-color: #1877f2;
+            box-shadow: 0 0 0 2px rgba(24,119,242,0.2);
+        }
+
+        .post-actions {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 12px;
+        }
+
+        .post-item {
+            margin-bottom: 24px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .post-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .post-avatar {
+            width: 42px;
+            height: 42px;
+            background: #5865f2;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+
+        .post-name {
+            font-weight: 700;
+        }
+
+        .post-time {
+            font-size: 0.7rem;
+            color: #6c757e;
+        }
+
+        .post-content {
+            margin: 12px 0 10px 52px;
+            font-size: 0.95rem;
+            line-height: 1.4;
+        }
+
+        .post-stats {
+            display: flex;
+            gap: 18px;
+            margin-left: 52px;
+            margin-bottom: 8px;
+            font-size: 0.8rem;
+            color: #5a687c;
+        }
+
+        .like-btn, .comment-toggle {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            color: #5a687c;
+            transition: 0.1s;
+        }
+
+        .like-btn.liked {
+            color: #e34132;
+        }
+
+        .comments-section {
+            margin-left: 52px;
+            margin-top: 8px;
+            padding: 8px 12px;
+            background: #f9fafc;
+            border-radius: 20px;
+        }
+
+        .comment-item {
+            font-size: 0.85rem;
+            padding: 6px 0;
+            border-bottom: 1px dashed #e2e6ea;
+        }
+
+        .comment-input {
+            display: flex;
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .comment-input input {
+            flex: 1;
+            padding: 8px 12px;
+            border-radius: 60px;
+            border: 1px solid #ddd;
+            outline: none;
+        }
+
+        .follow-btn-sm {
+            font-size: 0.7rem;
+            padding: 4px 12px;
+            border-radius: 30px;
+        }
+
+        .user-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+            padding: 6px 0;
+        }
+
+        .username-sm {
+            font-weight: 600;
+        }
+
+        .badge {
+            background: #e7f3ff;
+            font-size: 0.7rem;
+            padding: 2px 10px;
+            border-radius: 30px;
+            color: #1877f2;
+        }
+
+        hr {
+            margin: 16px 0;
+            border-color: #eceff5;
+        }
+
+        .followers-count {
+            font-size: 0.8rem;
+            color: #3b4b62;
+            margin-top: 8px;
+        }
+
+        h2 {
+            font-size: 1.4rem;
+            margin-bottom: 12px;
+        }
+
+        @media (max-width: 860px) {
+            .app-container {
+                flex-direction: column;
+            }
+            .sidebar, .right-panel {
+                min-width: auto;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="app-container" id="appRoot"></div>
+
+<script>
+    // ---------- DATA MODELS (In-memory, ready to run on live server) ----------
+    // Users: id, name, username, avatarColor, bio
+    const USERS = [
+        { id: "u1", name: "Alex Morgan", username: "@alexm", avatarColor: "#3a86ff", bio: "digital creator 🌍" },
+        { id: "u2", name: "Jamie Chen", username: "@jamie_c", avatarColor: "#e63946", bio: "coffee & code ☕" },
+        { id: "u3", name: "Taylor Reed", username: "@taylorr", avatarColor: "#2a9d8f", bio: "photography & travel" },
+        { id: "u4", name: "Sam Rivera", username: "@sam_r", avatarColor: "#e9c46a", bio: "music lover 🎧" },
+        { id: "currentUserId", name: "You (Current User)", username: "@you", avatarColor: "#1877f2", bio: "exploring microsocial" }
+    ];
+
+    // current logged in user (hardcoded to the "You" profile for demo)
+    let CURRENT_USER = USERS.find(u => u.id === "currentUserId") || USERS[0];
+
+    // Posts: id, authorId, content, timestamp, likes (array of userIds), comments (array of {id, userId, text, timestamp})
+    let POSTS = [
+        {
+            id: "p1",
+            authorId: "u1",
+            content: "Just launched my new design portfolio! Would love some feedback 🚀",
+            timestamp: new Date(Date.now() - 3600000 * 5).toISOString(),
+            likes: ["u2", "currentUserId"],
+            comments: [
+                { id: "c1", userId: "u2", text: "Looks amazing! 🔥", timestamp: new Date(Date.now() - 7200000).toISOString() },
+                { id: "c2", userId: "currentUserId", text: "Super inspiring! 🔥", timestamp: new Date(Date.now() - 3600000).toISOString() }
+            ]
+        },
+        {
+            id: "p2",
+            authorId: "u2",
+            content: "Python tip: use @dataclass to reduce boilerplate. So underrated!",
+            timestamp: new Date(Date.now() - 86400000).toISOString(),
+            likes: ["u1", "u3"],
+            comments: [
+                { id: "c3", userId: "u3", text: "Great tip, thanks!", timestamp: new Date(Date.now() - 80000000).toISOString() }
+            ]
+        },
+        {
+            id: "p3",
+            authorId: "currentUserId",
+            content: "First post on MicroSocial! Loving the vibe here ✨",
+            timestamp: new Date(Date.now() - 172800000).toISOString(),
+            likes: ["u1", "u2", "u4"],
+            comments: [
+                { id: "c4", userId: "u1", text: "welcome!", timestamp: new Date(Date.now() - 170000000).toISOString() }
+            ]
+        },
+        {
+            id: "p4",
+            authorId: "u3",
+            content: "Sunset vibes from the coast 📸🌅",
+            timestamp: new Date(Date.now() - 259200000).toISOString(),
+            likes: ["currentUserId"],
+            comments: []
+        }
+    ];
+
+    // Follow system: key: followerId -> Set of followingIds (simplified)
+    let FOLLOWS = {
+        "currentUserId": ["u1", "u3"],     // current user follows Alex and Taylor
+        "u1": ["currentUserId", "u2"],
+        "u2": ["u1"],
+        "u3": ["currentUserId"],
+        "u4": ["u2"]
+    };
+
+    // Helper: follow or unfollow
+    function followUser(currentId, targetId) {
+        if (!FOLLOWS[currentId]) FOLLOWS[currentId] = [];
+        const list = FOLLOWS[currentId];
+        const idx = list.indexOf(targetId);
+        if (idx === -1) {
+            list.push(targetId);
+            return true; // followed
+        } else {
+            list.splice(idx, 1);
+            return false; // unfollowed
+        }
+    }
+
+    function isFollowing(currentId, targetId) {
+        return FOLLOWS[currentId]?.includes(targetId) || false;
+    }
+
+    // Get user by id
+    function getUserById(id) {
+        return USERS.find(u => u.id === id) || { id, name: "Unknown", username: "??", avatarColor: "#aaa" };
+    }
+
+    // Like post toggle
+    function toggleLike(postId, userId) {
+        const post = POSTS.find(p => p.id === postId);
+        if (!post) return false;
+        const likedIndex = post.likes.indexOf(userId);
+        if (likedIndex === -1) {
+            post.likes.push(userId);
+            return true;
+        } else {
+            post.likes.splice(likedIndex, 1);
+            return false;
+        }
+    }
+
+    // Add new post
+    function addNewPost(content, authorId) {
+        if (!content.trim()) return null;
+        const newPost = {
+            id: "p" + Date.now() + Math.random().toString(36).substr(2, 4),
+            authorId: authorId,
+            content: content.trim(),
+            timestamp: new Date().toISOString(),
+            likes: [],
+            comments: []
+        };
+        POSTS.unshift(newPost);
+        return newPost;
+    }
+
+    // Add comment to post
+    function addComment(postId, userId, text) {
+        const post = POSTS.find(p => p.id === postId);
+        if (!post || !text.trim()) return false;
+        const newComment = {
+            id: "cmt" + Date.now() + Math.floor(Math.random() * 10000),
+            userId: userId,
+            text: text.trim(),
+            timestamp: new Date().toISOString()
+        };
+        post.comments.push(newComment);
+        return true;
+    }
+
+    // get posts sorted by timestamp desc
+    function getSortedPosts() {
+        return [...POSTS].sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+    }
+
+    // Helper: relative time
+    function formatRelativeTime(isoDate) {
+        const date = new Date(isoDate);
+        const now = new Date();
+        const diffMs = now - date;
+        const diffSec = Math.floor(diffMs / 1000);
+        if (diffSec < 60) return "just now";
+        const diffMin = Math.floor(diffSec / 60);
+        if (diffMin < 60) return `${diffMin}m ago`;
+        const diffHour = Math.floor(diffMin / 60);
+        if (diffHour < 24) return `${diffHour}h ago`;
+        const diffDay = Math.floor(diffHour / 24);
+        if (diffDay < 7) return `${diffDay}d ago`;
+        return date.toLocaleDateString();
+    }
+
+    // ---------------- RENDER ENGINE (pure DOM update) ----------------
+    let appRoot = document.getElementById("appRoot");
+
+    // state for toggling comment visibility per post
+    let commentsOpen = new Set(); // store postId
+
+    function toggleComments(postId) {
+        if (commentsOpen.has(postId)) commentsOpen.delete(postId);
+        else commentsOpen.add(postId);
+        renderFullApp();
+    }
+
+    // Create main render
+    function renderFullApp() {
+        const currentUser = CURRENT_USER;
+        const allUsers = USERS.filter(u => u.id !== currentUser.id); // others for follow list
+        const posts = getSortedPosts();
+
+        // ----- Left Sidebar: Current User Profile & Stats
+        const followingCount = FOLLOWS[currentUser.id]?.length || 0;
+        const followersCount = Object.values(FOLLOWS).filter(list => list.includes(currentUser.id)).length;
+
+        const sidebarHtml = `
+            <div class="card">
+                <div class="profile-header">
+                    <div class="avatar" style="background: ${currentUser.avatarColor}">${currentUser.name[0]}</div>
+                    <div class="user-info">
+                        <h3>${escapeHtml(currentUser.name)}</h3>
+                        <p>${escapeHtml(currentUser.username)}</p>
+                        <p style="font-size:0.75rem; margin-top:4px">${escapeHtml(currentUser.bio)}</p>
+                    </div>
+                </div>
+                <div class="followers-count">
+                    👥 Following: ${followingCount} &nbsp;|&nbsp; Followers: ${followersCount}
+                </div>
+                <hr/>
+                <div><strong>🌐 MicroSocial</strong><br/><span style="font-size: 12px;">Share thoughts, like & comment</span></div>
+            </div>
+            <div class="card">
+                <h4>📌 Create post</h4>
+                <textarea id="newPostContent" class="post-input" rows="2" placeholder="What's on your mind?"></textarea>
+                <div class="post-actions">
+                    <button id="publishPostBtn" class="btn btn-primary">Publish ✨</button>
+                </div>
+            </div>
+        `;
+
+        // All users except current for follow/unfollow
+        const otherUsersHtml = allUsers.map(user => {
+            const followed = isFollowing(currentUser.id, user.id);
+            return `
+                <div class="user-row">
+                    <div style="display:flex; align-items:center; gap:10px;">
+                        <div class="avatar" style="width:36px; height:36px; font-size:18px; background:${user.avatarColor}">${user.name[0]}</div>
+                        <div>
+                            <div class="username-sm">${escapeHtml(user.name)}</div>
+                            <div style="font-size:0.7rem; color:#6c757d">${escapeHtml(user.username)}</div>
+                        </div>
+                    </div>
+                    <button data-userid="${user.id}" class="btn follow-btn-sm ${followed ? 'btn-outline' : 'btn-primary'}" id="followBtn_${user.id}">
+                        ${followed ? 'Unfollow' : 'Follow'}
+                    </button>
+                </div>
+            `;
+        }).join('');
+
+        const rightPanelHtml = `
+            <div class="card">
+                <h4>🤝 Suggested / Users</h4>
+                ${otherUsersHtml || '<p>No other users</p>'}
+                <hr/>
+                <div style="font-size:12px; text-align:center; color:#9aa9bf;">💡 Follow to see posts in feed</div>
+            </div>
+        `;
+
+        // Feed posts
+        let feedPostsHtml = `<div class="card"><h2>📰 Feed</h2></div>`;
+        if (posts.length === 0) {
+            feedPostsHtml += `<div class="card">✨ No posts yet. Be the first to create one!</div>`;
+        } else {
+            posts.forEach(post => {
+                const author = getUserById(post.authorId);
+                const isLiked = post.likes.includes(currentUser.id);
+                const likeCount = post.likes.length;
+                const commentCount = post.comments.length;
+                const showComments = commentsOpen.has(post.id);
+
+                // comments rendering
+                let commentsHtml = '';
+                if (showComments) {
+                    const commentListHtml = post.comments.map(cmt => {
+                        const cmtUser = getUserById(cmt.userId);
+                        return `<div class="comment-item"><strong>${escapeHtml(cmtUser.name)}</strong> ${escapeHtml(cmt.text)} <span style="font-size:0.6rem; color:#999;">${formatRelativeTime(cmt.timestamp)}</span></div>`;
+                    }).join('');
+                    commentsHtml = `
+                        <div class="comments-section">
+                            ${commentListHtml || '<em>No comments yet</em>'}
+                            <div class="comment-input">
+                                <input type="text" id="commentInput_${post.id}" placeholder="Write a comment..." />
+                                <button class="btn btn-outline comment-submit" data-postid="${post.id}" style="padding:6px 14px;">Post</button>
+                            </div>
+                        </div>
+                    `;
+                }
+
+                feedPostsHtml += `
+                    <div class="card post-item">
+                        <div class="post-header">
+                            <div class="post-avatar" style="background:${author.avatarColor}">${author.name[0]}</div>
+                            <div>
+                                <div class="post-name">${escapeHtml(author.name)} <span style="font-weight:normal;">${escapeHtml(author.username)}</span></div>
+                                <div class="post-time">${formatRelativeTime(post.timestamp)}</div>
+                            </div>
+                        </div>
+                        <div class="post-content">
+                            ${escapeHtml(post.content)}
+                        </div>
+                        <div class="post-stats">
+                            <button class="like-btn ${isLiked ? 'liked' : ''}" data-postid="${post.id}" id="likeBtn_${post.id}">
+                                ❤️ ${likeCount > 0 ? likeCount : ''} ${isLiked ? 'Liked' : 'Like'}
+                            </button>
+                            <button class="comment-toggle" data-postid="${post.id}" id="commentToggle_${post.id}">
+                                💬 ${commentCount} ${commentCount === 1 ? 'Comment' : 'Comments'}
+                            </button>
+                        </div>
+                        ${commentsHtml}
+                    </div>
+                `;
+            });
+        }
+
+        const fullHtml = `
+            <div class="sidebar">${sidebarHtml}</div>
+            <div class="feed">${feedPostsHtml}</div>
+            <div class="right-panel">${rightPanelHtml}</div>
+        `;
+        appRoot.innerHTML = fullHtml;
+
+        // Attach event listeners after render
+        // 1. Publish post button
+        const publishBtn = document.getElementById('publishPostBtn');
+        if (publishBtn) {
+            publishBtn.addEventListener('click', () => {
+                const textarea = document.getElementById('newPostContent');
+                const content = textarea.value;
+                if (content.trim()) {
+                    addNewPost(content, currentUser.id);
+                    textarea.value = '';
+                    renderFullApp();
+                } else {
+                    alert("Post cannot be empty!");
+                }
+            });
+        }
+
+        // 2. Like buttons
+        document.querySelectorAll('.like-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const postId = btn.getAttribute('data-postid');
+                if (postId) {
+                    toggleLike(postId, currentUser.id);
+                    renderFullApp();
+                }
+                e.stopPropagation();
+            });
+        });
+
+        // 3. Toggle comments
+        document.querySelectorAll('.comment-toggle').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const postId = btn.getAttribute('data-postid');
+                if (postId) toggleComments(postId);
+                e.stopPropagation();
+            });
+        });
+
+        // 4. Submit new comments
+        document.querySelectorAll('.comment-submit').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const postId = btn.getAttribute('data-postid');
+                const inputField = document.getElementById(`commentInput_${postId}`);
+                if (inputField && inputField.value.trim()) {
+                    addComment(postId, currentUser.id, inputField.value);
+                    // Keep comments open after adding
+                    if (!commentsOpen.has(postId)) commentsOpen.add(postId);
+                    renderFullApp();
+                } else if (inputField) {
+                    alert("Write a comment first!");
+                }
+                e.stopPropagation();
+            });
+        });
+
+        // 5. Follow/unfollow buttons
+        allUsers.forEach(user => {
+            const btn = document.getElementById(`followBtn_${user.id}`);
+            if (btn) {
+                btn.addEventListener('click', (e) => {
+                    followUser(currentUser.id, user.id);
+                    renderFullApp();
+                    e.stopPropagation();
+                });
+            }
+        });
+    }
+
+    // Helper to escape HTML
+    function escapeHtml(str) {
+        if (!str) return '';
+        return str.replace(/[&<>]/g, function(m) {
+            if (m === '&') return '&amp;';
+            if (m === '<') return '&lt;';
+            if (m === '>') return '&gt;';
+            return m;
+        }).replace(/[\uD800-\uDBFF][\uDC00-\uDFFF]/g, function(c) {
+            return c;
+        });
+    }
+
+    // initial render
+    renderFullApp();
+</script>
+</body>
+</html>
